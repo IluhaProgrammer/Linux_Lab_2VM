@@ -31,45 +31,26 @@
 
 ---
 
-## 🔥 Правила nftables (разбивка на блоки)
+## /etc/dhcp/dhcpd.conf настройки
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/0c681571-68d8-4d88-bdb9-74eeae57dc49" />
 
-### 1️⃣ NAT (SNAT)
+## sudo nft list ruleset - правила для трафика, nftables
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/614f13bf-1333-475b-af5c-873dd8877869" />
 
-```bash
-table ip nat {
-    chain postrouting {
-        type nat hook postrouting priority 100;
-        oifname "ens33" ip saddr 192.168.15.0/24 snat to 192.168.174.131
-    }
-}
-```
+## ip a на основном вм (сервере) и ip a на втором вм (клиенте)
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/5a5c6263-b2bc-4dcd-83c0-eb4e83cf0433" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ea3e65d3-e903-4b48-940b-e5e35083fd30" />
 
-### 2️⃣ FORWARD
+## fail2ban
 
-```bash
-table ip filter {
-    chain forward {
-        type filter hook forward priority 0;
-        iifname "ens37" oifname "ens33" accept
-        iifname "ens33" oifname "ens37" ct state established,related accept
-    }
-}
-```
-
-### 3️⃣ (опц.) DROP по умолчанию
-
-```bash
-chain forward {
-    policy drop;
-}
-```
+Для противостояния брутфорсиннгу - использовал fail2ban, он в nftables отображется, сколько и какие ip были забанены
 
 ### ✅ Проверка работоспособности
 
 На клиенте:
 
 ```bash
-ping 192.168.50.1         # Проверка шлюза
+ping 192.168.15.1         # Проверка шлюза
 ping 8.8.8.8              # Проверка выхода в интернет
 ping google.com           # Проверка DNS
 ```
@@ -97,7 +78,7 @@ tcpdump -i ens33 icmp      # NAT'нутый трафик
 ## 🚀 Передача файлов (scp)
 
 ```bash
-scp archive.tar user@192.168.174.131:/home/user/
+scp /root/logs-2025-10-26.tar.gz sshuser@192.168.174.131:/backlogs
 ```
 
 ---
